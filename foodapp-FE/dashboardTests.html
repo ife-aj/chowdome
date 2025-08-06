@@ -1,0 +1,1699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChowDome - Dashboard</title>
+    <style>
+        :root {
+            --primary: #f97316;
+            --primary-dark: #ea580c;
+            --primary-light: #fb923c;
+            --secondary: #10b981;
+            --secondary-dark: #059669;
+            --secondary-light: #34d399;
+            --accent: #3b82f6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #fef7ed 0%, #fef3c7 50%, #fef9c3 100%);
+            min-height: 100vh;
+            color: #374151;
+        }
+
+        /* Loading Spinner */
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .spinner {
+            width: 2rem;
+            height: 2rem;
+            border: 3px solid #f3f4f6;
+            border-top: 3px solid #f97316;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Header */
+        .header {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(251, 146, 60, 0.1);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #f97316;
+        }
+
+        .logo svg {
+            width: 2rem;
+            height: 2rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .welcome-text {
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .user-details {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .logout-btn {
+            background: linear-gradient(135deg, #f97316 0%, #f59e0b 100%);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
+        }
+
+        .login-btn {
+            background: linear-gradient(135deg, #f97316 0%, #f59e0b 100%);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
+        }
+
+
+        /* Cart Badge */
+        .cart-badge {
+            position: relative;
+        }
+
+        .cart-count {
+            
+            position: absolute;
+            top: -0.5rem;
+            right: -0.5rem;
+            background: #ef4444;
+            color: white;
+            border-radius: 50%;
+            width: 1.25rem;
+            height: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* Navigation */
+        .nav {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(251, 146, 60, 0.1);
+            padding: 1rem 0;
+            overflow: visible;
+        }
+
+        .nav-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 2rem;
+            overflow: auto;
+            padding-bottom: 0.5rem;
+            padding-top: 0.5rem;
+        }
+
+        .nav-tab {
+            background: none;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 2rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            color: #6b7280;
+            position: relative;
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(135deg, #f97316 0%, #f59e0b 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
+        }
+
+        .nav-tab:hover:not(.active) {
+            background: rgba(249, 115, 22, 0.1);
+            color: #f97316;
+        }
+
+        /* Main Content */
+        .main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Search Bar */
+        .search-container {
+            margin-bottom: 2rem;
+        }
+
+        .search-bar {
+            position: relative;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 1rem 1rem 1rem 3rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 2rem;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #f97316;
+            box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 1.25rem;
+            height: 1.25rem;
+            color: #9ca3af;
+        }
+
+        /* Categories */
+        .categories {
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: #374151;
+        }
+
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .category-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(251, 146, 60, 0.1);
+            border-radius: 1rem;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .category-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            border-color: #f97316;
+        }
+
+        .category-card.active {
+            background: linear-gradient(135deg, #f97316 0%, #f59e0b 100%);
+            color: white;
+        }
+
+        .category-emoji {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .category-name {
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        /* Store Grid */
+        .stores-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .store-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(251, 146, 60, 0.1);
+            border-radius: 1rem;
+            overflow: hidden;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .store-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .store-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #fef3c7 0%, #fed7aa 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .store-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .store-content {
+            padding: 1.5rem;
+        }
+
+        .store-name {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #374151;
+        }
+
+        .store-description {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-bottom: 1rem;
+            line-height: 1.4;
+        }
+
+        .store-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .store-hours {
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+
+        .store-location {
+            font-size: 0.75rem;
+            color: #f97316;
+            font-weight: 500;
+        }
+
+        .browse-btn {
+            background: linear-gradient(135deg, #f97316 0%, #f59e0b 100%);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 100%;
+        }
+
+        .browse-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
+        }
+
+        /* Food Grid */
+        .food-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .food-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(251, 146, 60, 0.1);
+            border-radius: 1rem;
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        .food-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .food-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #fef3c7 0%, #fed7aa 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .food-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .food-content {
+            padding: 1.5rem;
+        }
+
+        .food-name {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #374151;
+        }
+
+        .food-description {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-bottom: 1rem;
+            line-height: 1.4;
+        }
+
+        .food-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .food-price {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #f97316;
+        }
+
+        .add-to-cart-btn {
+            background: linear-gradient(135deg, #f97316 0%, #f59e0b 100%);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .add-to-cart-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
+        }
+
+        /* Cart */
+        .cart-item {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(251, 146, 60, 0.1);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cart-item-info {
+            flex: 1;
+        }
+
+        .cart-item-name {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .cart-item-price {
+            color: #f97316;
+            font-weight: 500;
+        }
+
+        .cart-item-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .quantity-btn {
+            background: #f3f4f6;
+            border: none;
+            width: 2rem;
+            height: 2rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .quantity-btn:hover {
+            background: #e5e7eb;
+        }
+
+        .quantity {
+            font-weight: 600;
+            min-width: 2rem;
+            text-align: center;
+        }
+
+        .remove-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .remove-btn:hover {
+            background: #dc2626;
+        }
+
+        .cart-total {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(251, 146, 60, 0.1);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            text-align: center;
+        }
+
+        .total-amount {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #f97316;
+            margin-bottom: 1rem;
+        }
+
+        .place-order-btn {
+            background: linear-gradient(135deg, #f97316 0%, #f59e0b 100%);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 0.75rem;
+            font-size: 1.125rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 100%;
+        }
+
+        .place-order-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(249, 115, 22, 0.3);
+        }
+
+        .place-order-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Orders */
+        .order-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(251, 146, 60, 0.1);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .order-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .order-id {
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .order-status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .status-PENDING {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-PROCESSING {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-DELIVERED {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .order-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .order-total {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #f97316;
+        }
+
+        .order-date {
+            color: #6b7280;
+            font-size: 0.875rem;
+        }
+
+        .order-details {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e5e7eb;
+            display: none;
+        }
+
+        .order-details.expanded {
+            display: block;
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+        }
+
+        .order-item-info {
+            flex: 1;
+        }
+
+        .order-item-name {
+            font-weight: 500;
+        }
+
+        .order-item-quantity {
+            color: #6b7280;
+            font-size: 0.875rem;
+        }
+
+        .order-item-price {
+            color: #f97316;
+            font-weight: 500;
+        }
+
+        .reorder-btn {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: 1rem;
+        }
+
+        .reorder-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        /* Empty States */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: #6b7280;
+        }
+
+        .empty-state-emoji {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #374151;
+        }
+
+        .empty-state-description {
+            margin-bottom: 1.5rem;
+        }
+
+        .empty-state-btn {
+            background: linear-gradient(135deg, #f97316 0%, #f59e0b 100%);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .empty-state-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
+        }
+
+        /* Cart Badge */
+        .cart-badge {
+            position: relative;
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -0.5rem;
+            right: -0.5rem;
+            background: #ef4444;
+            color: white;
+            border-radius: 50%;
+            width: 1.25rem;
+            height: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* Error State */
+        .error-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: #ef4444;
+        }
+
+        .error-state-emoji {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .error-state-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .error-state-description {
+            margin-bottom: 1.5rem;
+            color: #6b7280;
+        }
+
+        /* Back Button */
+        .back-btn {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(251, 146, 60, 0.2);
+            color: #f97316;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .back-btn:hover {
+            background: rgba(249, 115, 22, 0.1);
+            transform: translateY(-1px);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .user-info {
+                flex-direction: column;
+                text-align: center;
+                gap: 0.5rem;
+            }
+
+            .nav-tabs {
+                justify-content: center;
+            }
+
+            .stores-grid {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            }
+
+            .food-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+
+            .categories-grid {
+                grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            }
+
+            .cart-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .cart-item-controls {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .order-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+
+            .order-info {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
+                    <path d="M3 6h18"/>
+                    <path d="M16 10a4 4 0 0 1-8 0"/>
+                </svg>
+                ChowDome
+            </div>
+            <div class="user-info">
+                <div>
+                    <div class="welcome-text">Welcome <span id="userName">Loading...</span>!</div>
+                    <div class="user-details">
+                        <span id="userEmail">Loading...</span> • <span id="role">Loading...</span>
+                    </div>
+                </div>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+                <button class="login-btn" onclick="window.location.href='login.html'" style="display: none;">Login</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="nav-content">
+            <div class="nav-tabs">
+                <button class="nav-tab active" onclick="showPage('home')">
+                    🏠 Home
+                </button>
+                <button class="nav-tab cart-badge" onclick="showPage('cart')">
+                    🛒 Cart
+                    <span class="cart-count" id="cartCount" style="display: none;">0</span>
+                </button>
+                <button id="ordersTabButton" class="nav-tab" onclick="showPage('orders')">
+                    📋 My Orders
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main">
+        <!-- Home Page -->
+        <div id="homePage" class="page active">
+            <!-- Search Bar -->
+            <div class="search-container">
+                <div class="search-bar">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/>
+                        <path d="m21 21-4.35-4.35"/>
+                    </svg>
+                    <input type="text" class="search-input" placeholder="What can we get you?" id="searchInput">
+                </div>
+            </div>
+
+            <!-- Categories -->
+            <section class="categories">
+                <h2 class="section-title">Categories</h2>
+                <div class="categories-grid" id="categoriesGrid">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Stores Section -->
+            <section class="stores-section" id="storesSection">
+                <h2 class="section-title">All Stores</h2>
+                <div class="stores-grid" id="storesGrid">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Store Menu Section (Hidden by default) -->
+            <section class="store-menu-section" id="storeMenuSection" style="display: none;">
+                <button class="back-btn" onclick="showStores()">
+                    ← Back to Stores
+                </button>
+                <h2 class="section-title" id="storeMenuTitle">Store Menu</h2>
+                <div class="food-grid" id="storeMenuGrid">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Cart Page -->
+        <div id="cartPage" class="page">
+            <h2 class="section-title">Your Cart</h2>
+            <div id="cartItems">
+                <div class="loading">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Orders Page -->
+        <div id="ordersPage" class="page">
+            <h2 class="section-title">Your Orders</h2>
+            <div id="ordersList">
+                <div class="loading">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Global state
+        let currentUser = null;
+        let cart = [];
+        let orders = [];
+        let stores = [];
+        let categories = [];
+        let currentStoreId = null;
+        let currentStoreMenu = [];
+
+        // API Configuration
+        const API_BASE_URL = 'http://localhost:8000/api';
+        
+        // Authentication check and user data loading
+        async function checkAuthAndLoadUser() {
+            const token = localStorage.getItem("token");
+            const loginBtn = document.querySelector(".login-btn");
+    const logoutBtn = document.querySelector(".logout-btn");
+            if (!token) {
+                document.getElementById("userName").textContent = "";
+                document.getElementById("userEmail").textContent = "";
+                document.getElementById("role").textContent = "";
+
+                if (loginBtn) loginBtn.style.display = "inline-block";
+        if (logoutBtn) logoutBtn.style.display = "none";
+
+    return;
+                
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/users/me`, {
+                    headers: {
+                        Authorization: "Bearer " + token
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error("Unauthorized");
+                }
+
+                const data = await response.json();
+                currentUser = data.data;
+                
+                // Update UI with user data
+                document.getElementById("userName").textContent = `${currentUser.firstName} ${currentUser.lastName}`;
+                document.getElementById("userEmail").textContent = currentUser.email;
+                document.getElementById("role").textContent = currentUser.role;
+                
+                return true;
+            } catch (error) {
+                console.error('Auth error:', error);
+                localStorage.removeItem("token");
+                window.location.href = "/login.html";
+                return false;
+            }
+        }
+        
+    
+
+        // API call helper
+        async function apiCall(endpoint, options = {}) {
+            const token = localStorage.getItem('token');
+            const headers = {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`,
+                ...options.headers
+            };
+
+            
+
+            try {
+                const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+                    ...options,
+                    headers
+                });
+
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        localStorage.removeItem('token');
+                        window.location.href = '/login.html';
+                        return;
+                    }
+                    throw new Error(`API Error: ${response.status}`);
+                }
+
+                return await response.json();
+            } catch (error) {
+                console.error('API call failed:', error);
+                throw error;
+            }
+        }
+
+        // Logout function
+        function logout() {
+            localStorage.removeItem("token");
+            window.location.href = "/login.html";
+        }
+
+        // Page navigation
+        function showPage(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+
+            // Remove active class from all tabs
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Show selected page
+            document.getElementById(pageId + 'Page').classList.add('active');
+            
+            // Add active class to selected tab
+            event.target.classList.add('active');
+
+            // Load page data
+            switch (pageId) {
+                case 'home':
+                    loadHomeData();
+                    break;
+                case 'cart':
+                    loadCartData();
+                    break;
+                case 'orders':
+                    loadOrdersData();
+                    break;
+            }
+        }
+
+        // Home page functions
+        async function loadHomeData() {
+            await loadCategories();
+            await loadStores();
+            showStores();
+        }
+
+        async function loadCategories() {
+            try {
+                const response = await apiCall('/food/categories');
+                if (!response.error) {
+                    categories = response.data.map(cat => ({
+                        id: cat.toLowerCase(),
+                        name: cat,
+                        emoji: getCategoryEmoji(cat)
+                    }));
+                    // Add "All" category at the beginning
+                    categories.unshift({ id: 'all', name: 'All', emoji: '🍽️' });
+                    renderCategories();
+                } else {
+                    // Fallback categories if API fails
+                    categories = [
+                        { id: 'all', name: 'All', emoji: '🍽️' },
+                        { id: 'burgers', name: 'Burgers', emoji: '🍔' },
+                        { id: 'pizza', name: 'Pizza', emoji: '🍕' },
+                        { id: 'drinks', name: 'Drinks', emoji: '🥤' },
+                        { id: 'desserts', name: 'Desserts', emoji: '🍰' }
+                    ];
+                    renderCategories();
+                }
+            } catch (error) {
+                console.error('Error loading categories:', error);
+                showErrorState('categoriesGrid', 'Failed to load categories');
+            }
+        }
+
+        function getCategoryEmoji(category) {
+            const emojiMap = {
+                'burgers': '🍔',
+                'pizza': '🍕',
+                'drinks': '🥤',
+                'desserts': '🍰',
+                'chicken': '🍗',
+                'local': '🍜',
+                'healthy': '🥗',
+                'fast food': '🍟',
+                'ice cream': '🍦'
+            };
+            return emojiMap[category.toLowerCase()] || '🍽️';
+        }
+
+        function renderCategories() {
+            const grid = document.getElementById('categoriesGrid');
+            grid.innerHTML = categories.map(category => `
+                <div class="category-card" onclick="filterStoresByCategory('${category.id}')">
+                    <span class="category-emoji">${category.emoji}</span>
+                    <div class="category-name">${category.name}</div>
+                </div>
+            `).join('');
+        }
+
+        async function loadStores() {
+            try {
+                const response = await apiCall('/store/all');
+                if (!response.error) {
+                    stores = response.data;
+                    renderStores();
+                } else {
+                    showErrorState('storesGrid', 'No stores found');
+                }
+            } catch (error) {
+                console.error('Error loading stores:', error);
+                showErrorState('storesGrid', 'Failed to load stores');
+            }
+        }
+
+        function renderStores() {
+            const grid = document.getElementById('storesGrid');
+            
+            if (stores.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-emoji">🏪</div>
+                        <div class="empty-state-title">No stores available</div>
+                        <div class="empty-state-description">Check back later for new restaurants!</div>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = stores.map(store => `
+                <div class="store-card" onclick="viewStoreMenu(${store.id})">
+                    <div class="store-image">
+                        ${store.imageUrl ? `<img src="${store.imageUrl}" alt="${store.storeName}">` : '🏪'}
+                    </div>
+                    <div class="store-content">
+                        <div class="store-name">${store.storeName}</div>
+                        <div class="store-description">${store.description || 'Delicious food awaits!'}</div>
+                        <div class="store-info">
+                            <div class="store-hours">${store.openingHours} - ${store.closingHours}</div>
+                            <div class="store-location">${store.location}</div>
+                        </div>
+                        <button class="browse-btn" onclick="event.stopPropagation(); viewStoreMenu(${store.id})">
+                            Browse Menu
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterStoresByCategory(categoryId) {
+            // This would filter stores by category if you have that data
+            // For now, we'll just show all stores
+            renderStores();
+        }
+
+        function showStores() {
+            document.getElementById('storesSection').style.display = 'block';
+            document.getElementById('storeMenuSection').style.display = 'none';
+        }
+
+        async function viewStoreMenu(storeId) {
+            currentStoreId = storeId;
+            const store = stores.find(s => s.id === storeId);
+            
+            // Update title
+            document.getElementById('storeMenuTitle').textContent = `${store.storeName} Menu`;
+            
+            // Show store menu section, hide stores section
+            document.getElementById('storesSection').style.display = 'none';
+            document.getElementById('storeMenuSection').style.display = 'block';
+            
+            // Load store menu
+            await loadStoreMenu(storeId);
+        }
+
+        async function loadStoreMenu(storeId) {
+            try {
+                const grid = document.getElementById('storeMenuGrid');
+                grid.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+                
+                const response = await apiCall(`/food/store/${storeId}`);
+                if (!response.error) {
+                    currentStoreMenu = response.data;
+                    renderStoreMenu();
+                } else {
+                    showErrorState('storeMenuGrid', 'No menu items found for this store');
+                }
+            } catch (error) {
+                console.error('Error loading store menu:', error);
+                showErrorState('storeMenuGrid', 'Failed to load store menu');
+            }
+        }
+
+        function renderStoreMenu() {
+            const grid = document.getElementById('storeMenuGrid');
+            
+            if (currentStoreMenu.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-emoji">🍽️</div>
+                        <div class="empty-state-title">No menu items</div>
+                        <div class="empty-state-description">This store hasn't added any items yet</div>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = currentStoreMenu.map(item => `
+                <div class="food-card">
+                    <div class="food-image">
+                        ${item.imageUrl ? `<img src="${item.imageUrl}" alt="${item.name}">` : getCategoryEmoji(item.category)}
+                    </div>
+                    <div class="food-content">
+                        <div class="food-name">${item.name}</div>
+                        <div class="food-description">${item.description || 'Delicious food item'}</div>
+                        <div class="food-footer">
+                            <div class="food-price">₦${item.price.toFixed(2)}</div>
+                            <button class="add-to-cart-btn" onclick="addToCart(${item.id})" ${item.availability.toLowerCase() === 'available' ? '' : 'disabled'}>
+                                ${item.availability.toLowerCase() === 'available' ? 'Add to Cart' : 'Unavailable'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Cart functions
+        async function addToCart(foodId) {
+            try {
+                const foodItem = currentStoreMenu.find(item => item.id === foodId);
+                if (!foodItem) return;
+
+                const response = await apiCall('/cart/add', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        food: { id: foodId },
+                        user: { id: currentUser.id },
+                        quantity: 1
+                    })
+                });
+
+                if (response && response.error === false) {
+                    // Show success feedback
+                    showToast('Item added to cart!', 'success');
+
+                    // Update cart badge
+                    await updateCartBadge();
+                } else {
+                    alert('Failed to add item to cart: ' + response.message);
+                }
+            } catch (error) {
+                console.error('Error adding to cart:', error);
+                alert('Failed to add item to cart');
+            }
+        }
+
+        async function updateCartBadge() {
+            try {
+                const response = await apiCall('/cart');
+                const cartCount = document.getElementById('cartCount');
+                
+                if (!response.error && response.cartItems) {
+                    const totalItems = response.cartItems.reduce((sum, item) => sum + item.quantity, 0);
+                    if (totalItems > 0) {
+                        cartCount.textContent = totalItems;
+                        cartCount.style.display = 'flex';
+                    } else {
+                        cartCount.style.display = 'none';
+                    }
+                } else {
+                    cartCount.style.display = 'none';
+                }
+            } catch (error) {
+                console.error('Error updating cart badge:', error);
+            }
+        }
+
+        async function loadCartData() {
+            try {
+                const response = await apiCall('/cart');
+                if (!response.error && response.cartItems) {
+                    cart = response.cartItems;
+                    renderCart();
+                } else {
+                    renderEmptyCart();
+                }
+            } catch (error) {
+                console.error('Error loading cart:', error);
+                renderEmptyCart();
+            }
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cartItems');
+            
+            if (cart.length === 0) {
+                renderEmptyCart();
+                return;
+            }
+
+            const cartItemsHtml = cart.map(item => `
+                <div class="cart-item">
+                    <div class="cart-item-info">
+                        <div class="cart-item-name">${item.food}</div>
+                        <div class="cart-item-price">Qty: ${item.quantity}</div>
+                    </div>
+                    <div class="cart-item-controls">
+                        <div class="quantity-controls">
+                            <button class="quantity-btn" onclick="updateCartQuantity(${item.id}, ${item.quantity - 1})">-</button>
+                            <span class="quantity">${item.quantity}</span>
+                            <button class="quantity-btn" onclick="updateCartQuantity(${item.id}, ${item.quantity + 1})">+</button>
+                        </div>
+                        <button class="remove-btn" onclick="removeFromCart(${item.id})">Remove</button>
+                    </div>
+                </div>
+            `).join('');
+
+            container.innerHTML = `
+                ${cartItemsHtml}
+                <div class="cart-total">
+                    <button class="place-order-btn" onclick="placeOrder()">Place Order</button>
+                </div>
+            `;
+        }
+
+        function renderEmptyCart() {
+            const container = document.getElementById('cartItems');
+            container.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-state-emoji">🛒</div>
+                    <div class="empty-state-title">Your cart is empty</div>
+                    <div class="empty-state-description">Add some delicious items to get started!</div>
+                    <button class="empty-state-btn" onclick="showPage('home')">Browse Stores</button>
+                </div>
+            `;
+        }
+
+        async function updateCartQuantity(cartItemId, newQuantity) {
+            if (newQuantity <= 0) {
+                await removeFromCart(cartItemId);
+                return;
+            }
+
+            try {
+                const response = await apiCall(`/cart/update/${cartItemId}`, {
+                    method: 'PUT',
+                    body: JSON.stringify({ quantity: newQuantity })
+                });
+
+                if (!response.error) {
+                    await loadCartData();
+                    await updateCartBadge();
+                } else {
+                    alert('Failed to update cart item');
+                }
+            } catch (error) {
+                console.error('Error updating cart:', error);
+                alert('Failed to update cart item');
+            }
+        }
+
+        async function removeFromCart(cartItemId) {
+            try {
+                const response = await apiCall(`/cart/delete/${cartItemId}`, {
+                    method: 'DELETE'
+                });
+
+                if (!response.error) {
+                    await loadCartData();
+                    await updateCartBadge();
+                } else {
+                    alert('Failed to remove item from cart');
+                }
+            } catch (error) {
+                console.error('Error removing from cart:', error);
+                alert('Failed to remove item from cart');
+            }
+        }
+
+        async function placeOrder() {
+    if (cart.length === 0) return;
+
+    const button = event.target;
+    button.disabled = true;
+    button.textContent = 'Placing Order...';
+
+    try {
+        const response = await apiCall('/order/place', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ items: cart }) // Send cart as payload
+        });
+
+        if (!response.error) {
+            alert('Order placed successfully! Order ID: ' + response.orderId);
+            cart = []; // Clear cart
+            await loadCartData();
+            await updateCartBadge();
+
+            document.getElementById('ordersTabButton').click(); // Navigate to order tab
+            await loadOrdersData(); // Refresh order list
+        } else {
+            alert('Failed to place order: ' + response.message);
+        }
+    } catch (error) {
+        console.error('Error placing order:', error);
+        alert('Failed to place order. Please try again.');
+    } finally {
+        button.disabled = false;
+        button.textContent = 'Place Order';
+    }
+}
+
+
+        // Orders functions
+        async function loadOrdersData() {
+            try {
+                const response = await apiCall('/order/history');
+                if (!response.error && response.orders) {
+                    orders = response.orders;
+                    renderOrders();
+                } else {
+                    renderEmptyOrders();
+                }
+            } catch (error) {
+                console.error('Error loading orders:', error);
+                renderEmptyOrders();
+            }
+        }
+
+        function renderOrders() {
+            const container = document.getElementById('ordersList');
+            
+            if (orders.length === 0) {
+                renderEmptyOrders();
+                return;
+            }
+
+            container.innerHTML = orders.map(order => `
+                <div class="order-card" onclick="toggleOrderDetails(${order.id})">
+                    <div class="order-header">
+                        <div class="order-id">Order #${order.id}</div>
+                        <div class="order-status status-${order.status}">${order.status}</div>
+                    </div>
+                    <div class="order-info">
+                        <div class="order-total">₦${order.total.toFixed(2)}</div>
+                    </div>
+                    <div class="order-details" id="details-${order.id}">
+    ${order.items.map(item => {
+        const food = item.food || {}; // fallback to empty object to avoid crash
+        const available = food.availability && food.availability.toLowerCase().includes('available');
+        return `
+            <div class="order-item">
+                <div class="order-item-name">${food.name || 'Unknown Item'}</div>
+                <div class="order-item-quantity">Qty: ${item.quantity}</div>
+                <div class="order-item-price">₦${item.subtotal.toFixed(2)}</div>
+                <button
+                    ${!available ? 'disabled' : ''}
+                    class="w-full bg-primary hover:bg-primary-dark text-white font-semibold py-2 px-4 rounded-lg transition-colors ${!available ? 'opacity-50 cursor-not-allowed' : ''}"
+                >
+                    ${!available ? 'Unavailable' : 'Add to Cart'}
+                </button>
+            </div>
+        `;
+    }).join('')}
+    <button class="reorder-btn" onclick="event.stopPropagation(); reorder(${order.id})">
+        Reorder
+    </button>
+</div>
+
+                </div>
+            `).join('');
+        }
+
+        function renderEmptyOrders() {
+            const container = document.getElementById('ordersList');
+            container.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-state-emoji">📋</div>
+                    <div class="empty-state-title">No orders yet</div>
+                    <div class="empty-state-description">Your order history will appear here</div>
+                    <button class="empty-state-btn" onclick="showPage('home')">Start Ordering</button>
+                </div>
+            `;
+        }
+
+        function toggleOrderDetails(orderId) {
+            const details = document.getElementById(`details-${orderId}`);
+            details.classList.toggle('expanded');
+        }
+
+        async function reorder(orderId) {
+            try {
+                const response = await apiCall(`/order/${orderId}/reorder`, {
+                    method: 'POST'
+                });
+
+                if (!response.error) {
+                    alert('Items added to cart successfully!');
+                    await updateCartBadge();
+                    showPage('cart');
+                } else {
+                    alert('Failed to reorder: ' + response.message);
+                }
+            } catch (error) {
+                console.error('Error reordering:', error);
+                alert('Failed to reorder');
+            }
+        }
+
+        // Error state helper
+        function showErrorState(containerId, message) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = `
+                <div class="error-state">
+                    <div class="error-state-emoji">⚠️</div>
+                    <div class="error-state-title">Error</div>
+                    <div class="error-state-description">${message}</div>
+                </div>
+            `;
+        }
+
+        // Search functionality
+        function setupSearch() {
+            const searchInput = document.getElementById('searchInput');
+            let searchTimeout;
+
+            searchInput.addEventListener('input', (e) => {
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(async () => {
+                    const keyword = e.target.value.trim();
+                    if (keyword) {
+                        await searchFood(keyword);
+                    } else {
+                        showStores();
+                    }
+                }, 300);
+            });
+        }
+
+        async function searchFood(keyword) {
+            try {
+                const response = await apiCall(`/food/search?keyword=${encodeURIComponent(keyword)}`);
+                if (!response.error && response.data) {
+                    // Show search results instead of stores
+                    currentStoreMenu = response.data;
+                    document.getElementById('storesSection').style.display = 'none';
+                    document.getElementById('storeMenuSection').style.display = 'block';
+                    document.getElementById('storeMenuTitle').textContent = `Search Results for "${keyword}"`;
+                    renderStoreMenu();
+                } else {
+                    showErrorState('storeMenuGrid', 'No food items found');
+                }
+            } catch (error) {
+                console.error('Error searching food:', error);
+                showErrorState('storeMenuGrid', 'Search failed');
+            }
+        }
+
+        // Initialize app
+        async function init() {
+            const isAuthenticated = await checkAuthAndLoadUser();
+            if (!isAuthenticated) return;
+
+            // Setup search
+            setupSearch();
+
+            // Load initial data
+            await loadHomeData();
+            await updateCartBadge();
+        }
+
+        // Start the app
+        document.addEventListener('DOMContentLoaded', init);
+
+
+        function showToast(message, type = 'success') {
+    const toast = document.createElement('div');
+    toast.textContent = message;
+    toast.style.position = 'fixed';
+    toast.style.bottom = '20px';
+    toast.style.right = '20px';
+    toast.style.padding = '10px 16px';
+    toast.style.backgroundColor = type === 'success' ? '#059669' : '#DC2626';
+    toast.style.color = '#fff';
+    toast.style.borderRadius = '6px';
+    toast.style.boxShadow = '0 4px 6px rgba(0,0,0,0.1)';
+    toast.style.zIndex = '9999';
+    toast.style.opacity = '0';
+    toast.style.transition = 'opacity 0.3s ease';
+
+    document.body.appendChild(toast);
+
+    // Fade in
+    setTimeout(() => {
+        toast.style.opacity = '1';
+    }, 10);
+
+    // Fade out and remove
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => document.body.removeChild(toast), 300);
+    }, 2000);
+}
+
+    </script>
+</body>
+</html>

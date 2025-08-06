@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHOWDOME- Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .primary-bg {
+            background-color: #dc2626;
+        }
+        .primary-hover:hover {
+            background-color: #b91c1c;
+        }
+        .secondary-bg {
+            background-color: #059669;
+        }
+        .secondary-hover:hover {
+            background-color: #047857;
+        }
+        .accent-bg {
+            background-color: #7c3aed;
+        }
+        .accent-hover:hover {
+            background-color: #6d28d9;
+        }
+        .primary-text {
+            color: #dc2626;
+        }
+        .secondary-text {
+            color: #059669;
+        }
+        .accent-text {
+            color: #7c3aed;
+        }
+        .primary-border {
+            border-color: #dc2626;
+        }
+
+        .loading-spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #dc2626;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-backdrop {
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+        }
+
+        /* Toast Notifications */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 10000;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            max-width: 400px;
+            word-wrap: break-word;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .toast.success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
+        .toast.error {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+
+        .toast.info {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .status-active {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+
+        .status-inactive {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-pending {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <header class="primary-bg text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        <h1 class="text-xl font-bold">CHOWDOME Admin</h1>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <div class="text-right">
+                        <p class="text-sm opacity-90">Administrator</p>
+                        <p class="font-semibold" id="adminName">Loading...</p>
+                    </div>
+                    <button onclick="logout()" class="bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg transition-colors">
+                        Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <div class="bg-white shadow-sm border-b">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <nav class="flex space-x-8">
+                <button onclick="showTab('dashboard')" class="tab-btn py-4 px-2 border-b-2 font-medium text-sm transition-colors primary-border primary-text border-opacity-100" id="dashboard-tab">
+                    Dashboard
+                </button>
+                <button onclick="showTab('users')" class="tab-btn py-4 px-2 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700 hover:border-gray-300 transition-colors" id="users-tab">
+                    Users
+                </button>
+                <button onclick="showTab('stores')" class="tab-btn py-4 px-2 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700 hover:border-gray-300 transition-colors" id="stores-tab">
+                    Stores
+                </button>
+                <button onclick="showTab('orders')" class="tab-btn py-4 px-2 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700 hover:border-gray-300 transition-colors" id="orders-tab">
+                    All Orders
+                </button>
+                <button onclick="showTab('foods')" class="tab-btn py-4 px-2 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700 hover:border-gray-300 transition-colors" id="foods-tab">
+                    Food Management
+                </button>
+                <button onclick="showTab('analytics')" class="tab-btn py-4 px-2 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700 hover:border-gray-300 transition-colors" id="analytics-tab">
+                    Analytics
+                </button>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Dashboard Tab -->
+        <div id="dashboard-content" class="tab-content">
+            <h2 class="text-2xl font-bold text-gray-900 mb-6">System Overview</h2>
+            
+            <!-- Quick Stats -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white p-6 rounded-lg shadow-sm border">
+                    <div class="flex items-center">
+                        <div class="p-2 primary-bg rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"/>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-600">Total Users</p>
+                            <p class="text-2xl font-semibold text-gray-900" id="total-users">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-sm border">
+                    <div class="flex items-center">
+                        <div class="p-2 secondary-bg rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-600">Active Stores</p>
+                            <p class="text-2xl font-semibold text-gray-900" id="total-stores">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-sm border">
+                    <div class="flex items-center">
+                        <div class="p-2 accent-bg rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M8 11v6h8v-6M8 11H6a2 2 0 00-2 2v6a2 2 0 002 2h12a2 2 0 002-2v-6a2 2 0 00-2-2h-2"/>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-600">Total Orders</p>
+                            <p class="text-2xl font-semibold text-gray-900" id="dashboard-total-orders">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-sm border">
+                    <div class="flex items-center">
+                        <div class="p-2 primary-bg rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"/>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-600">Total Revenue</p>
+                            <p class="text-2xl font-semibold text-gray-900" id="dashboard-total-revenue">₦0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="bg-white rounded-lg shadow-sm border p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Recent Activity</h3>
+                <div id="recent-activity" class="space-y-3">
+                    <div class="flex justify-center py-8">
+                        <div class="loading-spinner"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Users Tab -->
+        <div id="users-content" class="tab-content hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-900">User Management</h2>
+                <div class="flex space-x-3">
+                    <select id="user-role-filter" onchange="filterUsers()" class="border border-gray-300 rounded-lg px-3 py-2">
+                        <option value="">All Roles</option>
+                        <option value="USER">Users</option>
+                        <option value="STORE">Stores</option>
+                        <option value="ADMIN">Admins</option>
+                    </select>
+                    <button onclick="loadUsers()" class="secondary-bg secondary-hover text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                        Refresh
+                    </button>
+                </div>
+            </div>
+
+            <!-- Users Table -->
+            <div class="bg-white rounded-lg shadow-sm border overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">User</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Joined</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-table-body" class="bg-white divide-y divide-gray-200">
+                            <tr>
+                                <td colspan="6" class="px-6 py-12 text-center">
+                                    <div class="loading-spinner mx-auto"></div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stores Tab -->
+        <div id="stores-content" class="tab-content hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-900">Store Management</h2>
+                <div class="flex space-x-3">
+                    <button onclick="openAddStoreModal()" class="primary-bg primary-hover text-white px-6 py-2 rounded-lg font-medium transition-colors">
+                        Add New Store
+                    </button>
+                    <button onclick="loadStores()" class="secondary-bg secondary-hover text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                        Refresh
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stores Grid -->
+            <div id="stores-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="col-span-full flex justify-center py-12">
+                    <div class="loading-spinner"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Orders Tab -->
+        <div id="orders-content" class="tab-content hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-900">All Orders</h2>
+                <div class="flex space-x-3">
+                    <select id="order-status-filter" onchange="filterOrders()" class="border border-gray-300 rounded-lg px-3 py-2">
+                        <option value="">All Status</option>
+                        <option value="PENDING">Pending</option>
+                        <option value="PROCESSING">Processing</option>
+                        <option value="READY">Ready</option>
+                        <option value="DELIVERED">Delivered</option>
+                    </select>
+                    <button onclick="loadAllOrders()" class="secondary-bg secondary-hover text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                        Refresh
+                    </button>
+                </div>
+            </div>
+
+            <!-- Orders List -->
+            <div id="all-orders-list" class="space-y-4">
+                <div class="flex justify-center py-12">
+                    <div class="loading-spinner"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Foods Tab -->
+        <div id="foods-content" class="tab-content hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-900">Food Management</h2>
+                <div class="flex space-x-3">
+                    <select id="food-store-filter" onchange="filterFoods()" class="border border-gray-300 rounded-lg px-3 py-2">
+                        <option value="">All Stores</option>
+                    </select>
+                    <button onclick="loadAllFoods()" class="secondary-bg secondary-hover text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                        Refresh
+                    </button>
+                </div>
+            </div>
+
+            <!-- Foods Grid -->
+            <div id="all-foods-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="col-span-full flex justify-center py-12">
+                    <div class="loading-spinner"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Tab -->
+        <div id="analytics-content" class="tab-content hidden">
+            <h2 class="text-2xl font-bold text-gray-900 mb-6">System Analytics</h2>
+            
+            <!-- Analytics Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                <div class="bg-white p-6 rounded-lg shadow-sm border">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">User Distribution</h3>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">Regular Users</span>
+                            <span class="font-semibold" id="analytics-users">0</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">Store Owners</span>
+                            <span class="font-semibold" id="analytics-store-owners">0</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">Administrators</span>
+                            <span class="font-semibold" id="analytics-admins">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-sm border">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Order Statistics</h3>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">Pending Orders</span>
+                            <span class="font-semibold text-yellow-600" id="analytics-pending">0</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">Processing</span>
+                            <span class="font-semibold text-blue-600" id="analytics-processing">0</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">Completed</span>
+                            <span class="font-semibold text-green-600" id="analytics-completed">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-sm border">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Revenue Breakdown</h3>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">Today</span>
+                            <span class="font-semibold" id="analytics-today-revenue">₦0</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">This Week</span>
+                            <span class="font-semibold" id="analytics-week-revenue">₦0</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">This Month</span>
+                            <span class="font-semibold" id="analytics-month-revenue">₦0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top Performing Stores -->
+            <div class="bg-white rounded-lg shadow-sm border p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Top Performing Stores</h3>
+                <div id="top-stores" class="space-y-3">
+                    <div class="flex justify-center py-8">
+                        <div class="loading-spinner"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Add/Edit Store Modal -->
+    <div id="store-modal" class="fixed inset-0 z-50 hidden">
+        <div class="modal-backdrop fixed inset-0" onclick="closeStoreModal()"></div>
+        <div class="fixed inset-0 flex items-center justify-center p-4">
+            <div class="bg-white rounded-lg shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+                <div class="p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-semibold" id="store-modal-title">Add New Store</h3>
+                        <button onclick="closeStoreModal()" class="text-gray-400 hover:text-gray-600">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <form id="store-form" class="space-y-4">
+                        <input type="hidden" id="store-id">
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">First Name</label>
+                            <input type="text" id="store-first-name" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Last Name</label>
+                            <input type="text" id="store-last-name" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Store Name</label>
+                            <input type="text" id="store-name" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Location</label>
+                            <input type="text" id="store-location" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Contact Number</label>
+                            <input type="tel" id="store-phone" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                            <input type="email" id="store-email" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                            <input type="password" id="store-password" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Opening Hours</label>
+                            <input type="time" id="store-opening-hours" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Closing Hours</label>
+                            <input type="time" id="store-closing-hours" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                            <textarea id="store-description" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Image URL</label>
+                            <input type="text" id="store-image-url" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent">
+                        </div>
+
+                        <div class="flex space-x-3 pt-4">
+                            <button type="submit" class="flex-1 primary-bg primary-hover text-white py-2 px-4 rounded-lg font-medium transition-colors">
+                                <span id="store-submit-text">Add Store</span>
+                            </button>
+                            <button type="button" onclick="closeStoreModal()" class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+                                Cancel
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000/api';
+        let currentUser = null;
+        let allUsers = [];
+        let allStores = [];
+        let allOrders = [];
+        let allFoods = [];
+
+        // Authentication
+        function getAuthHeaders() {
+            const token = localStorage.getItem('token');
+            return {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            };
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            window.location.href = 'login.html';
+        }
+
+        // Check authentication and load user data
+        async function checkAuth() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/users/me`, {
+                    headers: getAuthHeaders()
+                });
+
+                if (!response.ok) {
+                    throw new Error('Authentication failed');
+                }
+
+                const result = await response.json();
+                if (result.error) {
+                    throw new Error(result.message);
+                }
+
+                currentUser = result.data;
+                
+                // Check if user has ADMIN role
+                if (currentUser.role !== 'ADMIN') {
+                    alert('Access denied. This dashboard is for administrators only.');
+                    logout();
+                    return;
+                }
+
+                document.getElementById('adminName').textContent = `${currentUser.firstName} ${currentUser.lastName}`;
+                
+                // Load initial dashboard data
+                await loadDashboardData();
+                
+            } catch (error) {
+                console.error('Auth error:', error);
+                showToast('Authentication failed. Please login again.', 'error');
+                logout();
+            }
+        }
+
+        // Tab management
+        function showTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('primary-border', 'primary-text', 'border-opacity-100');
+                btn.classList.add('border-transparent', 'text-gray-500');
+            });
+
+            // Show selected tab content
+            document.getElementById(`${tabName}-content`).classList.remove('hidden');
+
+            // Add active class to selected tab
+            const activeTab = document.getElementById(`${tabName}-tab`);
+            activeTab.classList.add('primary-border', 'primary-text', 'border-opacity-100');
+            activeTab.classList.remove('border-transparent', 'text-gray-500');
+
+            // Load data based on tab
+            switch(tabName) {
+                case 'users':
+                    loadUsers();
+                    break;
+                case 'stores':
+                    loadStores();
+                    break;
+                case 'orders':
+                    loadAllOrders();
+                    break;
+                case 'foods':
+                    loadAllFoods();
+                    break;
+                case 'analytics':
+                    loadAnalytics();
+                    break;
+            }
+        }
+
+        // Load dashboard data
+        async function loadDashboardData() {
+            try {
+                // Load all data for dashboard overview
+                await Promise.all([
+                    loadUsers(),
+                    loadStores(),
+                    loadAllOrders()
+                ]);
+
+                // Update dashboard stats
+                updateDashboardStats();
+                
+            } catch (error) {
+                console.error('Error loading dashboard data:', error);
+                showToast('Error loading dashboard data', 'error');
+            }
+        }
+
+        // Update dashboard statistics
+        function updateDashboardStats() {
+            document.getElementById('total-users').textContent = allUsers.length;
+            document.getElementById('total-stores').textContent = allStores.length;
+            document.getElementById('dashboard-total-orders').textContent = allOrders.length;
+            
+            const totalRevenue = allOrders.reduce((sum, order) => sum + (order.total || 0), 0);
+            document.getElementById('dashboard-total-revenue').textContent = `₦${totalRevenue.toLocaleString()}`;
+
+            // Update recent activity
+            updateRecentActivity();
+        }
+
+        // Update recent activity
+        function updateRecentActivity() {
+            const recentContainer = document.getElementById('recent-activity');
+            const recentOrders = allOrders.slice(0, 5);
+            
+            if (recentOrders.length === 0) {
+                recentContainer.innerHTML = '<p class="text-gray-500 text-center py-4">No recent activity</p>';
+                return;
+            }
+
+            recentContainer.innerHTML = recentOrders.map(order => `
+                <div class="flex items-center justify-between py-2 border-b border-gray-100 last:border-b-0">
+                    <div>
+                        <p class="font-medium text-gray-900">Order #${order.id}</p>
+                        <p class="text-sm text-gray-500">₦${order.total} • ${order.status}</p>
+                    </div>
+                    <span class="text-xs text-gray-400">${new Date().toLocaleDateString()}</span>
+                </div>
+            `).join('');
+        }
+
+        // Load all users
+        async function loadUsers() {
+            try {
+                const response = await fetch(`${API_BASE}/users/all`, {
+                    headers: getAuthHeaders()
+                });
+
+                const result = await response.json();
+                if (result.error) {
+                    throw new Error(result.message);
+                }
+
+                allUsers = result.data || [];
+                displayUsers();
+                
+            } catch (error) {
+                console.error('Error loading users:', error);
+                showToast('Error loading users: ' + error.message, 'error');
+                document.getElementById('users-table-body').innerHTML = `
+                    <tr><td colspan="6" class="px-6 py-4 text-center text-gray-500">Error loading users</td></tr>
+                `;
+            }
+        }
+
+        // Display users
+        function displayUsers() {
+            const tbody = document.getElementById('users-table-body');
+            
+            if (allUsers.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-4 text-center text-gray-500">No users found</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = allUsers.map(user => `
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-gray-300 rounded-full flex items-center justify-center">
+                                <span class="text-sm font-medium text-gray-700">${user.firstName?.charAt(0) || 'U'}</span>
+                            </div>
+                            <div class="ml-4">
+                                <div class="text-sm font-medium text-gray-900">${user.firstName} ${user.lastName}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${user.email}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="status-badge ${getRoleColor(user.role)}">${user.role}</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="status-badge status-active">Active</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${user.createdAt}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <button onclick="viewUser(${user.id})" class="text-indigo-600 hover:text-indigo-900 mr-3">View</button>
+                        ${user.role !== 'ADMIN' ? `<button onclick="deleteUser(${user.id})" class="text-red-600 hover:text-red-900">Delete</button>` : ''}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Get role color
+        function getRoleColor(role) {
+            switch(role) {
+                case 'ADMIN': return 'bg-red-100 text-red-800';
+                case 'STORE': return 'bg-blue-100 text-blue-800';
+                case 'USER': return 'bg-green-100 text-green-800';
+                default: return 'bg-gray-100 text-gray-800';
+            }
+        }
+
+        // Filter users
+        function filterUsers() {
+            const roleFilter = document.getElementById('user-role-filter').value;
+            const filteredUsers = roleFilter ? allUsers.filter(user => user.role === roleFilter) : allUsers;
+            
+            // Temporarily update allUsers for display
+            const originalUsers = allUsers;
+            allUsers = filteredUsers;
+            displayUsers();
+            allUsers = originalUsers;
+        }
+
+        // Load all stores
+        async function loadStores() {
+            try {
+                const response = await fetch(`${API_BASE}/store/all`, {
+                    headers: getAuthHeaders()
+                });
+
+                const result = await response.json();
+                if (result.error) {
+                    throw new Error(result.message);
+                }
+
+                allStores = result.data || [];
+                displayStores();
+                updateStoreFilter();
+                
+            } catch (error) {
+                console.error('Error loading stores:', error);
+                showToast('Error loading stores: ' + error.message, 'error');
+                document.getElementById('stores-grid').innerHTML = `
+                    <div class="col-span-full text-center py-12">
+                        <p class="text-gray-500">Error loading stores</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Display stores
+        function displayStores() {
+            const grid = document.getElementById('stores-grid');
+            
+            if (allStores.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-12">
+                        <div class="text-gray-400 mb-4">
+                            <svg class="w-16 h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-medium text-gray-900 mb-2">No stores yet</h3>
+                        <p class="text-gray-500 mb-4">Add your first store to get started.</p>
+                        <button onclick="openAddStoreModal()" class="primary-bg primary-hover text-white px-6 py-2 rounded-lg font-medium transition-colors">
+                            Add First Store
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = allStores.map(store => `
+                <div class="bg-white rounded-lg shadow-sm border p-6 fade-in">
+                    <div class="flex justify-between items-start mb-4">
+                        <h3 class="font-semibold text-gray-900">${store.storeName}</h3>
+                        <span class="status-badge status-active">Active</span>
+                    </div>
+                    <div class="space-y-2 text-sm text-gray-600 mb-4">
+                        <p><span class="font-medium">Email:</span> ${store.email}</p>
+                        <p><span class="font-medium">Phone:</span> ${store.contactNumber}</p>
+                        <p><span class="font-medium">Address:</span> ${store.location}</p>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button onclick="editStore(${store.id})" class="flex-1 secondary-bg secondary-hover text-white py-2 px-3 rounded-lg text-sm font-medium transition-colors">
+                            Edit
+                        </button>
+                        <button onclick="deleteStore(${store.id})" class="px-3 py-2 border border-red-300 text-red-600 rounded-lg hover:bg-red-50 text-sm font-medium transition-colors">
+                            Delete
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Update store filter dropdown
+        function updateStoreFilter() {
+            const select = document.getElementById('food-store-filter');
+            select.innerHTML = '<option value="">All Stores</option>' + 
+                allStores.map(store => `<option value="${store.id}">${store.storeName}</option>`).join('');
+        }
+
+        // Load all orders
+        async function loadAllOrders() {
+            try {
+                const response = await fetch(`${API_BASE}/order/admin`, {
+                    headers: getAuthHeaders()
+                });
+
+                const result = await response.json();
+                if (result.error) {
+                    throw new Error(result.message);
+                }
+
+                allOrders = result.orders || [];
+                displayAllOrders();
+                
+            } catch (error) {
+                console.error('Error loading orders:', error);
+                showToast('Error loading orders: ' + error.message, 'error');
+                document.getElementById('all-orders-list').innerHTML = `
+                    <div class="text-center py-12">
+                        <p class="text-gray-500">Error loading orders</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Display all orders
+        function displayAllOrders() {
+            const container = document.getElementById('all-orders-list');
+            
+            if (allOrders.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12">
+                        <div class="text-gray-400 mb-4">
+                            <svg class="w-16 h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M8 11v6h8v-6M8 11H6a2 2 0 00-2 2v6a2 2 0 002 2h12a2 2 0 002-2v-6a2 2 0 00-2-2h-2"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-medium text-gray-900 mb-2">No orders yet</h3>
+                        <p class="text-gray-500">Orders will appear here when customers place them.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = allOrders.map(order => `
+                <div class="bg-white rounded-lg shadow-sm border p-6 fade-in">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="font-semibold text-gray-900">Order #${order.id}</h3>
+                            <p class="text-sm text-gray-500">Customer: ${order.user}</p>
+                            <p class="text-sm text-gray-500">Store: ${order.storeName || 'Unknown'}</p>
+                        </div>
+                        <div class="text-right">
+                            <span class="px-3 py-1 text-sm rounded-full ${getStatusColor(order.status)}">
+                                ${order.status}
+                            </span>
+                            <p class="text-lg font-semibold text-gray-900 mt-1">₦${order.total}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-2">
+                        <h4 class="font-medium text-gray-700">Items:</h4>
+                        ${order.items ? order.items.map(item => `
+                            <div class="flex justify-between items-center py-2 border-b border-gray-100 last:border-b-0">
+                                <span class="text-gray-900">${item.food}</span>
+                                <div class="text-right">
+                                    <span class="text-gray-600">Qty: ${item.quantity}</span>
+                                    <span class="ml-4 font-medium">₦${item.subtotal}</span>
+                                </div>
+                            </div>
+                        `).join('') : '<p class="text-gray-500">No items available</p>'}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Get status color class
+        function getStatusColor(status) {
+            switch (status) {
+                case 'PENDING': return 'bg-yellow-100 text-yellow-800';
+                case 'PROCESSING': return 'bg-blue-100 text-blue-800';
+                case 'READY': return 'bg-green-100 text-green-800';
+                case 'DELIVERED': return 'bg-gray-100 text-gray-800';
+                default: return 'bg-gray-100 text-gray-800';
+            }
+        }
+
+        // Filter orders
+        function filterOrders() {
+            const statusFilter = document.getElementById('order-status-filter').value;
+            const filteredOrders = statusFilter ? allOrders.filter(order => order.status === statusFilter) : allOrders;
+            
+            // Temporarily update allOrders for display
+            const originalOrders = allOrders;
+            allOrders = filteredOrders;
+            displayAllOrders();
+            allOrders = originalOrders;
+        }
+
+        // Load all foods
+        async function loadAllFoods() {
+            try {
+                const response = await fetch(`${API_BASE}/food/all`, {
+                    headers: getAuthHeaders()
+                });
+
+                const result = await response.json();
+                if (result.error) {
+                    throw new Error(result.message);
+                }
+
+                allFoods = result.data || [];
+                displayAllFoods();
+                
+            } catch (error) {
+                console.error('Error loading foods:', error);
+                showToast('Error loading foods: ' + error.message, 'error');
+                document.getElementById('all-foods-grid').innerHTML = `
+                    <div class="col-span-full text-center py-12">
+                        <p class="text-gray-500">Error loading foods</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Display all foods
+        function displayAllFoods() {
+            const grid = document.getElementById('all-foods-grid');
+            
+            if (allFoods.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-12">
+                        <div class="text-gray-400 mb-4">
+                            <svg class="w-16 h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-medium text-gray-900 mb-2">No food items yet</h3>
+                        <p class="text-gray-500">Food items from stores will appear here.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = allFoods.map(food => `
+                <div class="bg-white rounded-lg shadow-sm border overflow-hidden fade-in">
+                    <div class="aspect-w-16 aspect-h-9">
+                        <img src="${food.imageUrl || 'https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg'}" 
+                             alt="${food.name}" 
+                             class="w-full h-48 object-cover">
+                    </div>
+                    <div class="p-4">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-semibold text-gray-900 truncate">${food.name}</h3>
+                            <span class="px-2 py-1 text-xs rounded-full ${food.availability && food.availability.toLowerCase().includes('available') ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                                ${food.availability || 'Unknown'}
+                            </span>
+                        </div>
+                        ${food.description ? `<p class="text-gray-600 text-sm mb-2">${food.description}</p>` : ''}
+                        <div class="text-gray-600 text-sm mb-3 space-y-1">
+                            <p><span class="font-medium">Category:</span> ${food.category}</p>
+                            <p><span class="font-medium">Store:</span> ${food.storeName}</p>
+                        </div>
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="text-lg font-bold primary-text">₦${food.price}</span>
+                            <span class="text-sm text-gray-500">${food.duration}</span>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button onclick="deleteFood(${food.id})" class="flex-1 bg-red-600 hover:bg-red-700 text-white py-2 px-3 rounded-lg text-sm font-medium transition-colors">
+                                Delete Food
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Filter foods - Updated to use API endpoint
+        async function filterFoods() {
+            const storeId = document.getElementById('food-store-filter').value;
+            const grid = document.getElementById('all-foods-grid');
+            
+            if (!storeId) {
+                // If no store selected, load all foods
+                await loadAllFoods();
+                return;
+            }
+
+            try {
+                // Show loading
+                grid.innerHTML = `
+                    <div class="col-span-full flex justify-center py-12">
+                        <div class="loading-spinner"></div>
+                    </div>
+                `;
+
+                const response = await fetch(`${API_BASE}/food/store/${storeId}`, {
+                    headers: getAuthHeaders()
+                });
+
+                const result = await response.json();
+                if (result.error) {
+                    throw new Error(result.message);
+                }
+
+                const storeFoods = result.data || [];
+                
+                // Temporarily update allFoods for display
+                const originalFoods = allFoods;
+                allFoods = storeFoods;
+                displayAllFoods();
+                allFoods = originalFoods;
+                
+            } catch (error) {
+                console.error('Error loading store foods:', error);
+                showToast('Error loading store foods: ' + error.message, 'error');
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-12">
+                        <p class="text-gray-500">Error loading foods for this store</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Load analytics
+        function loadAnalytics() {
+            // User distribution
+            const userCount = allUsers.filter(u => u.role === 'USER').length;
+            const storeCount = allUsers.filter(u => u.role === 'STORE').length;
+            const adminCount = allUsers.filter(u => u.role === 'ADMIN').length;
+
+            document.getElementById('analytics-users').textContent = userCount;
+            document.getElementById('analytics-store-owners').textContent = storeCount;
+            document.getElementById('analytics-admins').textContent = adminCount;
+
+            // Order statistics
+            const pendingOrders = allOrders.filter(o => o.status === 'PENDING').length;
+            const processingOrders = allOrders.filter(o => o.status === 'PROCESSING').length;
+            const completedOrders = allOrders.filter(o => o.status === 'DELIVERED').length;
+
+            document.getElementById('analytics-pending').textContent = pendingOrders;
+            document.getElementById('analytics-processing').textContent = processingOrders;
+            document.getElementById('analytics-completed').textContent = completedOrders;
+
+            // Revenue breakdown (mock data for now)
+            const totalRevenue = allOrders.reduce((sum, order) => sum + (order.total || 0), 0);
+            document.getElementById('analytics-today-revenue').textContent = `₦${Math.floor(totalRevenue * 0.1).toLocaleString()}`;
+            document.getElementById('analytics-week-revenue').textContent = `₦${Math.floor(totalRevenue * 0.3).toLocaleString()}`;
+            document.getElementById('analytics-month-revenue').textContent = `₦${totalRevenue.toLocaleString()}`;
+
+            // Top performing stores
+            loadTopStores();
+        }
+
+        // Load top performing stores
+        function loadTopStores() {
+            const container = document.getElementById('top-stores');
+            
+            if (allStores.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-4">No stores available</p>';
+                return;
+            }
+
+            // Mock performance data
+            const topStores = allStores.slice(0, 5).map((store, index) => ({
+                ...store,
+                orders: Math.floor(Math.random() * 100) + 10,
+                revenue: Math.floor(Math.random() * 50000) + 10000
+            }));
+
+            container.innerHTML = topStores.map((store, index) => `
+                <div class="flex items-center justify-between py-3 border-b border-gray-100 last:border-b-0">
+                    <div class="flex items-center">
+                        <span class="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center text-sm font-medium text-gray-600 mr-3">
+                            ${index + 1}
+                        </span>
+                        <div>
+                            <p class="font-medium text-gray-900">${store.storeName}</p>
+                            <p class="text-sm text-gray-500">${store.orders} orders</p>
+                        </div>
+                    </div>
+                    <span class="font-semibold text-gray-900">₦${store.revenue.toLocaleString()}</span>
+                </div>
+            `).join('');
+        }
+
+        // Store modal functions - Fixed
+        function openAddStoreModal() {
+            document.getElementById('store-modal-title').textContent = 'Add New Store';
+            document.getElementById('store-submit-text').textContent = 'Add Store';
+            document.getElementById('store-form').reset();
+            document.getElementById('store-id').value = '';
+            document.getElementById('store-modal').classList.remove('hidden');
+        }
+
+        function closeStoreModal() {
+            document.getElementById('store-modal').classList.add('hidden');
+        }
+
+        function editStore(storeId) {
+            const store = allStores.find(s => s.id === storeId);
+            if (!store) return;
+
+            // Update modal title and button text for editing
+            document.getElementById('store-modal-title').textContent = 'Edit Store';
+            document.getElementById('store-submit-text').textContent = 'Update Store';
+            
+            // Populate form fields
+            document.getElementById('store-id').value = store.id;
+            document.getElementById('store-first-name').value = store.firstName || '';
+            document.getElementById('store-last-name').value = store.lastName || '';
+            document.getElementById('store-name').value = store.storeName || '';
+            document.getElementById('store-location').value = store.location || '';
+            document.getElementById('store-phone').value = store.contactNumber || '';
+            document.getElementById('store-email').value = store.email || '';
+            document.getElementById('store-opening-hours').value = store.openingHours || '';
+            document.getElementById('store-closing-hours').value = store.closingHours || '';
+            document.getElementById('store-description').value = store.description || '';
+            document.getElementById('store-image-url').value = store.imageUrl || '';
+            
+            // Clear password field for security
+            document.getElementById('store-password').value = '';
+            
+            document.getElementById('store-modal').classList.remove('hidden');
+        }
+
+        // Handle store form submission
+        document.getElementById('store-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const storeId = document.getElementById('store-id').value;
+            const isEdit = !!storeId;
+            
+            const storeData = {
+                firstName: document.getElementById('store-first-name').value,
+                lastName: document.getElementById('store-last-name').value,
+                storeName: document.getElementById('store-name').value,
+                location: document.getElementById('store-location').value,
+                contactNumber: document.getElementById('store-phone').value,
+                email: document.getElementById('store-email').value,
+                openingHours: document.getElementById('store-opening-hours').value,
+                closingHours: document.getElementById('store-closing-hours').value,
+                description: document.getElementById('store-description').value,
+                password: document.getElementById('store-password').value,
+                imageUrl: document.getElementById('store-image-url').value
+            };
+
+            // Add id for editing
+            if (isEdit) {
+                storeData.id = storeId;
+            }
+
+            try {
+                const url = isEdit ? `${API_BASE}/store/update/${storeId}` : `${API_BASE}/store/add`;
+                const method = isEdit ? 'PUT' : 'POST';
+                
+                const response = await fetch(url, {
+                    method: method,
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify(storeData)
+                });
+
+                const result = await response.json();
+                if (result.error) {
+                    throw new Error(result.message);
+                }
+
+                closeStoreModal();
+                await loadStores();
+                showToast(isEdit ? 'Store updated successfully!' : 'Store added successfully!', 'success');
+                
+            } catch (error) {
+                console.error('Error saving store:', error);
+                showToast('Error saving store: ' + error.message, 'error');
+            }
+        });
+
+        // Delete functions
+        async function deleteUser(userId) {
+            if (!confirm('Are you sure you want to delete this user?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/users/delete/${userId}`, {
+                    method: 'DELETE',
+                    headers: getAuthHeaders()
+                });
+
+                const result = await response.json();
+                if (result.error) {
+                    throw new Error(result.message);
+                }
+
+                showToast('User deleted successfully!', 'success');
+                await loadUsers();
+                
+            } catch (error) {
+                console.error('Error deleting user:', error);
+                showToast('Error deleting user: ' + error.message, 'error');
+            }
+        }
+
+        async function deleteStore(storeId) {
+            if (!confirm('Are you sure you want to delete this store? This will also delete all associated food items.')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/store/delete/${storeId}`, {
+                    method: 'DELETE',
+                    headers: getAuthHeaders()
+                });
+
+                const result = await response.json();
+                if (result.error) {
+                    throw new Error(result.message);
+                }
+
+                showToast('Store deleted successfully!', 'success');
+                await loadStores();
+                
+            } catch (error) {
+                console.error('Error deleting store:', error);
+                showToast('Error deleting store: ' + error.message, 'error');
+            }
+        }
+
+        async function deleteFood(foodId) {
+            if (!confirm('Are you sure you want to delete this food item?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/food/delete/${foodId}`, {
+                    method: 'DELETE',
+                    headers: getAuthHeaders()
+                });
+
+                const result = await response.json();
+                if (result.error) {
+                    throw new Error(result.message);
+                }
+
+                showToast('Food item deleted successfully!', 'success');
+                await loadAllFoods();
+                
+            } catch (error) {
+                console.error('Error deleting food:', error);
+                showToast('Error deleting food: ' + error.message, 'error');
+            }
+        }
+
+        // View user details (placeholder)
+        function viewUser(userId) {
+            const user = allUsers.find(u => u.id === userId);
+            if (user) {
+                alert(`User Details:\nName: ${user.firstName} ${user.lastName}\nEmail: ${user.email}\nRole: ${user.role}`);
+            }
+        }
+
+        // Toast notification function
+        function showToast(message, type = 'success') {
+            // Remove any existing toasts
+            const existingToasts = document.querySelectorAll('.toast');
+            existingToasts.forEach(toast => toast.remove());
+
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+
+            document.body.appendChild(toast);
+
+            // Trigger animation
+            setTimeout(() => {
+                toast.classList.add('show');
+            }, 10);
+
+            // Auto remove after 4 seconds
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => {
+                    if (toast.parentNode) {
+                        toast.parentNode.removeChild(toast);
+                    }
+                }, 300);
+            }, 4000);
+        }
+
+        // Initialize the dashboard
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAuth();
+        });
+    </script>
+</body>
+</html>

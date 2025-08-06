@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHOWDOME - Store Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .primary-bg {
+    background-color: #f97316;
+}
+.primary-hover:hover {
+    background-color: #ea580c;
+}
+.secondary-bg {
+    background-color: #10b981;
+}
+.secondary-hover:hover {
+    background-color: #059669;
+}
+.primary-text {
+    color: #f97316;
+}
+.secondary-text {
+    color: #10b981;
+}
+.primary-border {
+    border-color: #f97316;
+}
+.secondary-border {
+    border-color: #10b981;
+}
+
+.loading-spinner {
+    border: 3px solid #f3f3f3;
+    border-top: 3px solid #f97316;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.fade-in {
+    animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.modal-backdrop {
+    background-color: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+}
+
+/* Toast Notifications */
+.toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    padding: 12px 20px;
+    border-radius: 8px;
+    color: white;
+    font-weight: 500;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 10000;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.3s ease;
+    max-width: 400px;
+    word-wrap: break-word;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.toast.success {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+}
+
+.toast.error {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+}
+
+.toast.info {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+}
+
+        
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <header class="primary-bg text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"/>
+                            </svg>
+                        </div>
+                        <h1 class="text-xl font-bold">CHOWDOME Store</h1>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <div class="text-right">
+                        <p class="text-sm opacity-90">Welcome back,</p>
+                        <p class="font-semibold" id="storeName">Loading...</p>
+                    </div>
+                    <button onclick="logout()" class="bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg transition-colors">
+                        Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <div class="bg-white shadow-sm border-b">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <nav class="flex space-x-8">
+                <button onclick="showTab('analytics')" class="tab-btn py-4 px-2 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700 hover:border-gray-300 transition-colors" id="analytics-tab">
+                    Analytics
+                </button>
+                <button onclick="showTab('foods')" class="tab-btn py-4 px-2 border-b-2 font-medium text-sm transition-colors primary-border primary-text border-opacity-100" id="foods-tab">
+                    My Foods
+                </button>
+                <button onclick="showTab('orders')" class="tab-btn py-4 px-2 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700 hover:border-gray-300 transition-colors" id="orders-tab">
+                    Orders
+                </button>
+                
+            </nav>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Foods Tab -->
+        <div id="foods-content" class="tab-content">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-900">My Food Items</h2>
+                <button onclick="openAddFoodModal()" class="primary-bg primary-hover text-white px-6 py-2 rounded-lg font-medium transition-colors">
+                    Add New Food
+                </button>
+            </div>
+
+            <!-- Foods Grid -->
+            <div id="foods-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Loading state -->
+                <div class="col-span-full flex justify-center py-12">
+                    <div class="loading-spinner"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Orders Tab -->
+        <div id="orders-content" class="tab-content hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-900">Store Orders</h2>
+                <button onclick="loadStoreOrders()" class="secondary-bg secondary-hover text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                    Refresh Orders
+                </button>
+            </div>
+
+            <!-- Orders List -->
+            <div id="orders-list" class="space-y-4">
+                <!-- Loading state -->
+                <div class="flex justify-center py-12">
+                    <div class="loading-spinner"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Tab -->
+        <div id="analytics-content" class="tab-content hidden">
+            <h2 class="text-2xl font-bold text-gray-900 mb-6">Store Analytics</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white p-6 rounded-lg shadow-sm border">
+                    <div class="flex items-center">
+                        <div class="p-2 primary-bg rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"/>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-600">Total Revenue</p>
+                            <p class="text-2xl font-semibold text-gray-900" id="total-revenue">₦0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-sm border">
+                    <div class="flex items-center">
+                        <div class="p-2 secondary-bg rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M8 11v6h8v-6M8 11H6a2 2 0 00-2 2v6a2 2 0 002 2h12a2 2 0 002-2v-6a2 2 0 00-2-2h-2"/>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-600">Total Orders</p>
+                            <p class="text-2xl font-semibold text-gray-900" id="total-orders">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-sm border">
+                    <div class="flex items-center">
+                        <div class="p-2 primary-bg rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-600">Food Items</p>
+                            <p class="text-2xl font-semibold text-gray-900" id="total-foods">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-sm border">
+                    <div class="flex items-center">
+                        <div class="p-2 secondary-bg rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-600">Avg Order Value</p>
+                            <p class="text-2xl font-semibold text-gray-900" id="avg-order">₦0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Add/Edit Food Modal -->
+    <div id="food-modal" class="fixed inset-0 z-50 hidden">
+        <div class="modal-backdrop fixed inset-0" onclick="closeFoodModal()"></div>
+        <div class="fixed inset-0 flex items-center justify-center p-4">
+            <div class="bg-white rounded-lg shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+                <div class="p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-semibold" id="modal-title">Add New Food</h3>
+                        <button onclick="closeFoodModal()" class="text-gray-400 hover:text-gray-600">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <form id="food-form" class="space-y-4">
+                        <input type="hidden" id="food-id">
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Food Name</label>
+                            <input type="text" id="food-name" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                            <textarea id="food-description" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"></textarea>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Price (₦)</label>
+                                <input type="number" id="food-price" required min="0" step="0.01" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Duration</label>
+                                <select id="food-duration" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent">
+                                    <option value="">Select duration</option>
+                                    <option value="10-20 min">10-20 min</option>
+                                    <option value="20-30 min">20-30 min</option>
+                                    <option value="30-40 min">30-40 min</option>
+                                    <option value="40-50 min">40-50 min</option>
+                                    <option value="50-60 min">50-60 min</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Category</label>
+                                <select id="food-category" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent">
+                                    <option value="">Select category</option>
+                                    <option value="Fast Food">Fast Food</option>
+                                    <option value="Pizza">Pizza</option>
+                                    <option value="Burgers">Burgers</option>
+                                    <option value="Chicken">Chicken</option>
+                                    <option value="Asian">Asian</option>
+                                    <option value="Healthy">Healthy</option>
+                                    <option value="Rice">Rice</option>
+                                    <option value="Swallow">Swallow</option>
+                                    <option value="Desserts">Desserts</option>
+                                    <option value="Beverages">Beverages</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Availability</label>
+                                <select id="food-availability" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent">
+                                    <option value="Available">Available</option>
+                                    <option value="Unavailable">Unavailable</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Image URL</label>
+                            <input type="url" id="food-image" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent" placeholder="https://example.com/image.jpg">
+                        </div>
+
+                        <div class="flex space-x-3 pt-4">
+                            <button type="submit" class="flex-1 primary-bg primary-hover text-white py-2 px-4 rounded-lg font-medium transition-colors">
+                                <span id="submit-text">Add Food</span>
+                            </button>
+                            <button type="button" onclick="closeFoodModal()" class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+                                Cancel
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000/api';
+        let currentUser = null;
+        let currentStore = null;
+        let foods = [];
+        let orders = [];
+
+        // Authentication
+        function getAuthHeaders() {
+            const token = localStorage.getItem('token');
+            return {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            };
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            window.location.href = 'login.html';
+        }
+
+        // Check authentication and load user data
+        async function checkAuth() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/users/me`, {
+                    headers: getAuthHeaders()
+                });
+
+                if (!response.ok) {
+                    throw new Error('Authentication failed');
+                }
+
+                const result = await response.json();
+                if (result.error) {
+                    throw new Error(result.message);
+                }
+
+                currentUser = result.data;
+                
+                // Check if user has STORE role
+                if (currentUser.role !== 'STORE') {
+                    alert('Access denied. This dashboard is for store users only.');
+                    logout();
+                    return;
+                }
+
+                // Load store data
+                await loadStoreData();
+                
+                document.getElementById('storeName').textContent = `${currentUser.firstName} ${currentUser.lastName}`;
+                
+                // Load initial data
+                await loadStoreFoods();
+                
+            } catch (error) {
+                console.error('Auth error:', error);
+                showToast('Authentication failed. Please login again.', 'error');
+                logout();
+            }
+        }
+
+        // Load store data
+        async function loadStoreData() {
+            try {
+                const response = await fetch(`${API_BASE}/store/all`, {
+                    headers: getAuthHeaders()
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    if (!result.error) {
+                        // Find the store that belongs to current user
+                        currentStore = result.data.find(store => store.email === currentUser.email);
+                        if (currentStore) {
+                            document.getElementById('storeName').textContent = currentStore.storeName;
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading store data:', error);
+                showToast('Error loading store data', 'error');
+            }
+        }
+
+        // Tab management
+        function showTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('primary-border', 'primary-text', 'border-opacity-100');
+                btn.classList.add('border-transparent', 'text-gray-500');
+            });
+
+            // Show selected tab content
+            document.getElementById(`${tabName}-content`).classList.remove('hidden');
+
+            // Add active class to selected tab
+            const activeTab = document.getElementById(`${tabName}-tab`);
+            activeTab.classList.add('primary-border', 'primary-text', 'border-opacity-100');
+            activeTab.classList.remove('border-transparent', 'text-gray-500');
+
+            // Load data based on tab
+            if (tabName === 'orders') {
+                loadStoreOrders();
+            } else if (tabName === 'analytics') {
+                loadAnalytics();
+            }
+        }
+
+        // Load store orders
+        async function loadStoreOrders() {
+            try {
+                const response = await fetch(`${API_BASE}/order/store-orders`, {
+                    headers: getAuthHeaders()
+                });
+
+                const result = await response.json();
+                if (result.error) {
+                    throw new Error(result.message);
+                }
+
+                orders = result.orders || [];
+                displayOrders();
+                
+            } catch (error) {
+                console.error('Error loading orders:', error);
+                showToast('Error loading orders: ' + error.message, 'error');
+                document.getElementById('orders-list').innerHTML = `
+                    <div class="text-center py-12">
+                        <p class="text-gray-500">Error loading orders: ${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+        
+        // Load store foods
+        async function loadStoreFoods() {
+            if (!currentStore) return;
+
+            try {
+                const response = await fetch(`${API_BASE}/food/store/${currentStore.id}`, {
+                    headers: getAuthHeaders()
+                });
+
+                const result = await response.json();
+                if (result.error) {
+                    throw new Error(result.message);
+                }
+
+                foods = result.data || [];
+                displayFoods();
+                
+            } catch (error) {
+                console.error('Error loading foods:', error);
+                showToast('Error loading foods: ' + error.message, 'error');
+                document.getElementById('foods-grid').innerHTML = `
+                    <div class="col-span-full text-center py-12">
+                        <p class="text-gray-500">Error loading foods: ${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Display foods
+        function displayFoods() {
+            const grid = document.getElementById('foods-grid');
+            
+            if (foods.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-12">
+                        <div class="text-gray-400 mb-4">
+                            <svg class="w-16 h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-medium text-gray-900 mb-2">No food items yet</h3>
+                        <p class="text-gray-500 mb-4">Start by adding your first food item to your store.</p>
+                        <button onclick="openAddFoodModal()" class="primary-bg primary-hover text-white px-6 py-2 rounded-lg font-medium transition-colors">
+                            Add Your First Food
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = foods.map(food => `
+                <div class="bg-white rounded-lg shadow-sm border overflow-hidden fade-in">
+                    <div class="aspect-w-16 aspect-h-9">
+                        <img src="${food.imageUrl || 'https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg'}" 
+                             alt="${food.name}" 
+                             class="w-full h-48 object-cover">
+                    </div>
+                    <div class="p-4">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-semibold text-gray-900 truncate">${food.name}</h3>
+                            <span class="px-2 py-1 text-xs rounded-full ${food.availability && food.availability.toLowerCase().includes('available') ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                                ${food.availability || 'Unknown'}
+                            </span>
+                        </div>
+                        ${food.description ? `<p class="text-gray-600 text-sm mb-2">${food.description}</p>` : ''}
+                        <div class="text-gray-600 text-sm mb-3 space-y-1">
+                            <p><span class="font-medium">Category:</span> ${food.category}</p>
+                            <p><span class="font-medium">Store:</span> ${food.storeName}</p>
+                        </div>
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="text-lg font-bold primary-text">₦${food.price}</span>
+                            <span class="text-sm text-gray-500">${food.duration}</span>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button onclick="editFood(${food.id})" class="flex-1 secondary-bg secondary-hover text-white py-2 px-3 rounded-lg text-sm font-medium transition-colors">
+                                Edit
+                            </button>
+                            <button onclick="deleteFood(${food.id})" class="px-3 py-2 border border-red-300 text-red-600 rounded-lg hover:bg-red-50 text-sm font-medium transition-colors">
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        
+
+        // Display orders
+        function displayOrders() {
+            const container = document.getElementById('orders-list');
+            
+            if (orders.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12">
+                        <div class="text-gray-400 mb-4">
+                            <svg class="w-16 h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M8 11v6h8v-6M8 11H6a2 2 0 00-2 2v6a2 2 0 002 2h12a2 2 0 002-2v-6a2 2 0 00-2-2h-2"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-medium text-gray-900 mb-2">No orders yet</h3>
+                        <p class="text-gray-500">Orders from customers will appear here.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = orders.map(order => `
+                <div class="bg-white rounded-lg shadow-sm border p-6 fade-in">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="font-semibold text-gray-900">Order #${order.id}</h3>
+                            <p class="text-sm text-gray-500">Total: ₦${order.total}</p>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <span class="px-3 py-1 text-sm rounded-full ${getStatusColor(order.status)}">
+                                ${order.status}
+                            </span>
+                            <select onchange="updateOrderStatus(${order.id}, this.value)" class="text-sm border border-gray-300 rounded-lg px-3 py-1">
+                                <option value="PENDING" ${order.status === 'PENDING' ? 'selected' : ''}>Pending</option>
+                                <option value="PROCESSING" ${order.status === 'PROCESSING' ? 'selected' : ''}>Processing</option>
+                                <option value="READY" ${order.status === 'READY' ? 'selected' : ''}>Ready</option>
+                                <option value="DELIVERED" ${order.status === 'DELIVERED' ? 'selected' : ''}>Delivered</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-2">
+                        <h4 class="font-medium text-gray-700">Items:</h4>
+                        ${order.items.map(item => `
+                            <div class="flex justify-between items-center py-2 border-b border-gray-100 last:border-b-0">
+                                <span class="text-gray-900">${item.food}</span>
+                                <div class="text-right">
+                                    <span class="text-gray-600">Qty: ${item.quantity}</span>
+                                    <span class="ml-4 font-medium">₦${item.subtotal}</span>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Get status color class
+        function getStatusColor(status) {
+            switch (status) {
+                case 'PENDING': return 'bg-yellow-100 text-yellow-800';
+                case 'PROCESSING': return 'bg-blue-100 text-blue-800';
+                case 'READY': return 'bg-green-100 text-green-800';
+                case 'DELIVERED': return 'bg-gray-100 text-gray-800';
+                default: return 'bg-gray-100 text-gray-800';
+            }
+        }
+
+        // Update order status
+        async function updateOrderStatus(orderId, newStatus) {
+            try {
+                const response = await fetch(`${API_BASE}/order/${orderId}/status`, {
+                    method: 'PUT',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify({ status: newStatus })
+                });
+
+                const result = await response.json();
+                if (result.error) {
+                    throw new Error(result.message);
+                }
+
+                // Reload orders to reflect changes
+                await loadStoreOrders();
+                showToast('Order status updated successfully!', 'success');
+                
+            } catch (error) {
+                console.error('Error updating order status:', error);
+                showToast('Error updating order status: ' + error.message, 'error');
+            }
+        }
+
+        // Load analytics
+        async function loadAnalytics() {
+            // Calculate analytics from existing data
+            const totalRevenue = orders.reduce((sum, order) => sum + order.total, 0);
+            const totalOrders = orders.length;
+            const totalFoods = foods.length;
+            const avgOrder = totalOrders > 0 ? totalRevenue / totalOrders : 0;
+
+            document.getElementById('total-revenue').textContent = `₦${totalRevenue.toLocaleString()}`;
+            document.getElementById('total-orders').textContent = totalOrders;
+            document.getElementById('total-foods').textContent = totalFoods;
+            document.getElementById('avg-order').textContent = `₦${avgOrder.toLocaleString()}`;
+        }
+
+        // Food modal functions
+        function openAddFoodModal() {
+            document.getElementById('modal-title').textContent = 'Add New Food';
+            document.getElementById('submit-text').textContent = 'Add Food';
+            document.getElementById('food-form').reset();
+            document.getElementById('food-id').value = '';
+            document.getElementById('food-modal').classList.remove('hidden');
+        }
+
+        function closeFoodModal() {
+            document.getElementById('food-modal').classList.add('hidden');
+        }
+
+        function editFood(foodId) {
+            const food = foods.find(f => f.id === foodId);
+            if (!food) return;
+
+            document.getElementById('modal-title').textContent = 'Edit Food';
+            document.getElementById('submit-text').textContent = 'Update Food';
+            document.getElementById('food-id').value = food.id;
+            document.getElementById('food-name').value = food.name;
+            document.getElementById('food-description').value = food.description || '';
+            document.getElementById('food-price').value = food.price;
+            document.getElementById('food-duration').value = food.duration;
+            document.getElementById('food-category').value = food.category;
+            document.getElementById('food-availability').value = food.availability;
+            document.getElementById('food-image').value = food.imageUrl || '';
+            
+            document.getElementById('food-modal').classList.remove('hidden');
+        }
+
+        // Handle food form submission
+        document.getElementById('food-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            if (!currentStore) {
+                alert('Store information not loaded. Please refresh the page.');
+                return;
+            }
+
+            const foodId = document.getElementById('food-id').value;
+            const isEdit = !!foodId;
+            
+            const foodData = {
+                name: document.getElementById('food-name').value,
+                description: document.getElementById('food-description').value,
+                price: parseFloat(document.getElementById('food-price').value),
+                duration: document.getElementById('food-duration').value,
+                category: document.getElementById('food-category').value,
+                availability: document.getElementById('food-availability').value,
+                imageUrl: document.getElementById('food-image').value,
+                storeId: currentStore.id
+            };
+
+            try {
+                const url = isEdit ? `${API_BASE}/food/update/${foodId}` : `${API_BASE}/food/add`;
+                const method = isEdit ? 'PUT' : 'POST';
+                
+                const response = await fetch(url, {
+                    method: method,
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify(foodData)
+                });
+
+                const result = await response.json();
+                if (result.error) {
+                    throw new Error(result.message);
+                }
+
+                // Handle the correct API response structure
+                console.log('Food saved successfully:', result.data);
+                
+                closeFoodModal();
+                await loadStoreFoods();
+                showToast(isEdit ? 'Food updated successfully!' : 'Food added successfully!', 'success');
+                
+            } catch (error) {
+                console.error('Error saving food:', error);
+                showToast('Error saving food: ' + error.message, 'error');
+            }
+        });
+
+        // Delete food
+        async function deleteFood(foodId) {
+            if (!confirm('Are you sure you want to delete this food item?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/food/delete/${foodId}`, {
+                    method: 'DELETE',
+                    headers: getAuthHeaders()
+                });
+
+                const result = await response.json();
+                if (result.error) {
+                    throw new Error(result.message);
+                }
+
+                console.log('Food deleted successfully');
+                showToast('Food deleted successfully!', 'success');
+                await loadStoreFoods();
+                
+            } catch (error) {
+                console.error('Error deleting food:', error);
+                showToast('Error deleting food: ' + error.message, 'error');
+            }
+        }
+
+        // Toast notification function
+        function showToast(message, type = 'success') {
+            // Remove any existing toasts
+            const existingToasts = document.querySelectorAll('.toast');
+            existingToasts.forEach(toast => toast.remove());
+
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+
+            document.body.appendChild(toast);
+
+            // Trigger animation
+            setTimeout(() => {
+                toast.classList.add('show');
+            }, 10);
+
+            // Auto remove after 4 seconds
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => {
+                    if (toast.parentNode) {
+                        toast.parentNode.removeChild(toast);
+                    }
+                }, 300);
+            }, 4000);
+        }
+
+        // Initialize the dashboard
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAuth();
+        });
+    </script>
+</body>
+</html>
