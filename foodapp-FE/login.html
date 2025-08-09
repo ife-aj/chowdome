@@ -482,7 +482,7 @@
       }
 
       // Send login request
-      fetch('http://localhost:8000/api/auth/login', {
+      fetch('https://chowdome-backend.onrender.com/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: emailInput.value, password })
@@ -495,7 +495,7 @@
 
             const role = data.data.role;
             if (role === "USER") {
-              window.location.href = "/user-dashboard.html";
+              window.location.href = "/index.html";
             } else if (role === "STORE") {
               window.location.href = "/store-dashboard.html";
             } else if (role === "ADMIN") {
